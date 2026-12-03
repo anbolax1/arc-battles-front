@@ -393,8 +393,8 @@ function EntryRow({
   // Запись с кулдауном стоит на месте, но вызвать её сервер не даст - кнопки нет, рядом «Снять».
   const cooling = !!e.cooldownUntil && Date.parse(e.cooldownUntil) > q.serverNow();
   const canCall = (e.status === "waiting" || e.status === "skipped") && !s.paused && snap.match?.status !== "live" && !matchFull && !cooling;
-  // Без очереди сегодня ещё не сыграл: запись стоит в начале выше остальных.
-  const jumped = !!e.priority && e.todayMatches === 0 && (e.status === "waiting" || e.status === "skipped");
+  // Без очереди: запись стоит в начале выше остальных.
+  const jumped = !!e.priority && (e.status === "waiting" || e.status === "skipped");
   const num = Number(pos);
   const posOk = Number.isInteger(num) && num >= 1 && num <= last && num !== e.position;
 
@@ -688,8 +688,8 @@ export function QueueManager() {
         }
       />
       <p className="-mt-2 max-w-3xl text-sm text-muted">
-        Игроки записываются сами, порядок считается на сервере и сразу виден всем. Сначала те, кто сегодня не играл, - по времени записи;
-        дальше сыгравшие сегодня - кто играл давнее, тот выше (у команды - по самому недавнему матчу из двух). Сыгравший выходит из очереди
+        Игроки записываются сами, порядок считается на сервере и сразу виден всем. Сначала «без очереди» и новички;
+        дальше по дате последней игры - кто играл давнее, тот выше (у команды - по самому недавнему матчу из двух). Сыгравший выходит из очереди
         и записывается снова только после кулдауна
         {snap ? ` (сейчас ${minutesLabel(snap.cooldownMinutes)})` : ""}; записи с кулдауном стоят на месте, но «Вызвать следующего» их
         пропускает. Очереди 1×1 и 2×2 идут отдельно.{" "}

@@ -327,9 +327,7 @@ function MePanel({ q, onChanged }: { q: UseQueue; onChanged: () => void }) {
       {!cooling && !me?.inMatch && (
         <p className="qu-me-text">
           {me?.canJoin
-            ? me.todayMatches
-              ? "Ты сегодня уже играл: запись встанет за теми, кто ещё не играл, - по времени твоего последнего матча."
-              : "Запись займёт место в очереди перед теми, кто сегодня уже играл."
+            ? "Место в очереди - по дате твоей последней игры: кто играл давнее, тот выше."
             : (me?.joinBlocked ?? "Записаться сейчас нельзя.")}
         </p>
       )}
@@ -421,7 +419,7 @@ function PlayerTag({ m, serverNow }: { m: QueueMember; serverNow: () => number }
 
 /** Запись-команда: название, MMR и сумма ноков в шапке, под ней жетоны обоих игроков. */
 function TeamRow({ e, mine, serverNow }: { e: QueueEntry; mine: boolean; serverNow: () => number }) {
-  const jumped = !!e.priority && e.todayMatches === 0 && (e.status === "waiting" || e.status === "skipped");
+  const jumped = !!e.priority && (e.status === "waiting" || e.status === "skipped");
   const waits = e.status === "waiting" || e.status === "skipped";
   const withKnocks = e.members.some((m) => m.knocks != null);
   const total = e.members.reduce((sum, m) => sum + (m.knocks ?? 0), 0);
@@ -482,8 +480,8 @@ function TeamRow({ e, mine, serverNow }: { e: QueueEntry; mine: boolean; serverN
 
 function Row({ e, mine, serverNow }: { e: QueueEntry; mine: boolean; serverNow: () => number }) {
   if (e.members.length > 1) return <TeamRow e={e} mine={mine} serverNow={serverNow} />;
-  // Без очереди сегодня ещё не играл: запись стоит выше остальных и выделена.
-  const jumped = !!e.priority && e.todayMatches === 0 && (e.status === "waiting" || e.status === "skipped");
+  // Без очереди: запись стоит выше остальных и выделена.
+  const jumped = !!e.priority && (e.status === "waiting" || e.status === "skipped");
   const waits = e.status === "waiting" || e.status === "skipped";
   return (
     <li className={`qu-row ${entryTone(e)} ${jumped ? "prio" : ""} ${mine ? "mine" : ""}`} aria-current={mine ? "true" : undefined}>
@@ -666,7 +664,7 @@ export function SurfaceQueue({ initial, format, sessionId }: { initial: QueueSna
                 </h2>
                 {s.state !== "finished" && (
                   <p className="qu-rule">
-                    Сначала те, кто сегодня ещё не играл, - кто раньше записался, тот выше. Дальше сыгравшие: кто играл давнее, тот выше.
+                    Сначала «без очереди» и новички. Дальше по дате последней игры: кто играл давнее, тот выше.
                     {snap.cooldownMinutes > 0 && ` После матча записаться снова можно через ${minutesLabel(snap.cooldownMinutes)}.`}
                   </p>
                 )}
